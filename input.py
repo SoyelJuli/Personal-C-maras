@@ -3,8 +3,7 @@ import datetime
 
 def user_input():
   while True:
-    print("Input a timestamp using the following format:")
-    print("YYYY/MM/DD/HH/MM/SS")  # Prueba 2026/05/09/23/30/00
+    print("Input a timestamp using the following format:")  # Prueba 2026/05/09/23/30/00
 
     beginTime = input("Begin at: ")
     begin_state = requeriments_input(beginTime)
@@ -16,11 +15,12 @@ def user_input():
     if not end_state: # Sigo en el ciclo si no se ingresa un buen input
       continue
     break
-  
-  print(f"begin: {beginTime}")    # Debugging
-  print(f"end: {endTime}\n")
-  print(convert_time(beginTime))
-  print(convert_time(endTime))
+
+  converted_begin = int(convert_time(beginTime))*1000 - 10800 # Hardcodee la diferencia horaria
+  converted_end = int(convert_time(endTime))*1000 - 10800 # Tendría que hacerlo más refinado después
+  print(converted_begin)
+  print(converted_end)
+  return([converted_begin,converted_end])
 
 def requeriments_input(time: str):
   length = len(time)  
@@ -67,5 +67,8 @@ def convert_time(timestamp: str):
   unix_time = time.mktime(date.timetuple())
   return unix_time
 
-user_input()
+# beggining hoy 20:55:15 1778975708000
+# end hoy       20:55:36 1778975737000
 
+# Siguiente     20:55:55 1778975749000
+#               20:56:17 1778975778000
