@@ -9,4 +9,7 @@ input_tuple = input_module.user_input()
 first = input_tuple[0]
 second = input_tuple[1]
 
-input("Enter your token: ")
+token = input("Enter your token: ")
+
+
+request.get_request(token, first, second)

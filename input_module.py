@@ -3,8 +3,8 @@ import datetime
 
 def user_input():
   while True:
-    print("Input a timestamp using the following format:")  # Prueba 2026/05/09/23/30/00
-
+    print("Input a timestamp using the following format:")  # Prueba 2026/05/09/20/55/15 - 2026/05/09/20/55/36
+                                                            # Me descargaron un video de ese día pero las 14:55:16
     beginTime = input("Begin at: ")
     begin_state = requeriments_input(beginTime)
     if not begin_state: # Sigo en el ciclo si no se ingresa un buen input
@@ -16,11 +16,14 @@ def user_input():
       continue
     break
 
-  converted_begin = int(convert_time(beginTime))*1000 - 10800 # Hardcodee la diferencia horaria
-  converted_end = int(convert_time(endTime))*1000 - 10800 # Tendría que hacerlo más refinado después
+  converted_begin = (int(convert_time(beginTime)) + 10800) *1000 # Hardcodee la diferencia horaria
+  converted_end = (int(convert_time(endTime)) + 10800) *1000 # Tendría que hacerlo más refinado después
   print(converted_begin)
   print(converted_end)
   return([converted_begin,converted_end])
+
+
+
 
 def requeriments_input(time: str):
   length = len(time)  
@@ -51,6 +54,9 @@ def requeriments_input(time: str):
     print("Invalid year")
     return False
   return True
+
+
+
 
 def convert_time(timestamp: str):
   time_filtered = timestamp.replace("/","")
