@@ -21,7 +21,7 @@ def post_request(token: str,begin: int, end: int):
   return post_request  
 
 
-def get_request(token: str, begin: int, end: int):
+def get_request(token: str, begin: int, end: int, name: str):
   # 1- Podría añadir un argumento más para que sea el nombre del archivo a guardar
   # 2- Debería añadir los casos de los diferentes códigos, primero voy a asumir que es una buena respuesta.
   # 3- Debería añadir un bloque try except
@@ -29,4 +29,4 @@ def get_request(token: str, begin: int, end: int):
   # 5- Tardó 22 segundos en descargar uno.
   
   video_url = post_request(token, begin, end)
-  ffmpeg.input(video_url.json()['data']['play_url'],threads=8).output("demo.mkv", vcodec="copy", acodec="copy").overwrite_output().run() 
+  ffmpeg.input(video_url.json()['data']['play_url'],threads=8).output(f"{name}.mkv", vcodec="copy", acodec="copy").overwrite_output().run() 
