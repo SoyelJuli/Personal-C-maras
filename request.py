@@ -29,4 +29,4 @@ def get_request(token: str, begin: int, end: int, name: str):
   # 5- Tardó 22 segundos en descargar uno.
   
   video_url = post_request(token, begin, end)
-  ffmpeg.input(video_url.json()['data']['play_url'],threads=8).output(f"{name}.mkv", vcodec="copy", acodec="copy").overwrite_output().run() 
+  ffmpeg.input(video_url.json()['data']['play_url'],threads=8).output(f"../videos/{name}.mkv", vcodec="copy", acodec="copy").overwrite_output().run(quiet=True) 
