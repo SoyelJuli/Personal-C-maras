@@ -17,8 +17,8 @@ if __name__ == '__main__':
   # Añadir error de que si la url del clip es igual a la anterior, la salteo
   # Podría hacer que los saltos sean de 10 segundos para tener mejor manejo de errores.
   # El único tema es que son de 25 segundos en general, pero a veces hay algunos de 45 o 60.
+  # Tendría que añadir un log que registre que clips se descargaron(en otro archivo) por si se corta la luz por ejemplo después que se descarguen 7 de 10 clips por ejemplo para saber a partir de cual seguir en la siguiente instancia.
 
-  # No se si conviene usar un mutex lock, ya que no creo que los procesos tengan una condición de carrrea
   with ThreadPoolExecutor(max_workers=5) as executor:
     for i in range(number_of_clips):
       # Los nombres son dinámicos con el tiempo aproximadamente

@@ -23,10 +23,13 @@ def post_request(token: str,begin: int, end: int):
 
 def get_request(token: str, begin: int, end: int, name: str):
   # 1- Podría añadir un argumento más para que sea el nombre del archivo a guardar
-  # 2- Debería añadir los casos de los diferentes códigos, primero voy a asumir que es una buena respuesta.
   # 3- Debería añadir un bloque try except
-  # 4- Debería añadir alguna forma de que sea dinámico el nombre del clip
-  # 5- Tardó 22 segundos en descargar uno.
+  # 4- Añadir caso en que se descarga una parte del clip y luego se corta (ffmpeg.Error) y anotarlo en un log.
+  # 5- Espero 5 segundos y vuelvo a intentar descargar este mismo clip. Si falla 3 veces seguidas, recién ahí lo abandono y lo anoto en un log.
+
+  # 2- Debería añadir los casos de los diferentes códigos, primero voy a asumir que es una buena respuesta.
   
+  # Código que pasa con mal token: <Response [401]>
+
   video_url = post_request(token, begin, end)
   ffmpeg.input(video_url.json()['data']['play_url'],threads=8).output(f"../videos/{name}.mkv", vcodec="copy", acodec="copy").overwrite_output().run(quiet=True) 
