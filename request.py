@@ -59,9 +59,9 @@ def get_request(token: str, begin: int, end: int, date: str, camara: str):
     return
   
   try:
+    ffmpeg.input(video_url,threads=8).output(f"../videos/{date}.mkv", vcodec="copy", acodec="copy").overwrite_output().run(quiet=True)
     write_log(date)
     print(f"Downloading {date} clip")
-    ffmpeg.input(video_url,threads=8).output(f"../videos/{date}.mkv", vcodec="copy", acodec="copy").overwrite_output().run(quiet=True)
   except Exception as e:
     write_log(f"ffmpeg error at {date}: {e}")
     return {'error': 'ffmpeg_failed'}
