@@ -1,6 +1,18 @@
 import time
 import datetime
 
+
+
+def select_camera():
+  camaras = {"Quincho": "E4AAECBB1ADA","Cochera-M":"E4AAECBB3135","Cochera-T": "E4AAECB9C06E","Frente-T": "E4AAECB9A86C"}
+  camara = input(f"Select your camera: {camaras.keys()}\n")
+  while camara not in camaras.keys():
+    camara = input(f"Select your camera: {camaras.keys()}\n")
+  return camaras[camara]
+
+
+
+
 def user_input():
   while True:
     print("Input a timestamp using the following format:")  # Prueba 2026/05/09/20/55/15 - 2026/05/09/20/55/36
@@ -73,8 +85,3 @@ def convert_time(timestamp: str):
   unix_time = time.mktime(date.timetuple())
   return unix_time
 
-# beggining hoy 20:55:15 1778975708000
-# end hoy       20:55:36 1778975737000
-
-# Siguiente     20:55:55 1778975749000
-#               20:56:17 1778975778000
