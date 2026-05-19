@@ -3,9 +3,18 @@ import ffmpeg
 from datetime import datetime
 
 def post_request(token: str,begin: int, end: int, camara: str):
+  camaras_t = {"Cochera-T": "E4AAECB9C06E","Frente-T": "E4AAECB9A86C"}
+  camaras_m ={"Quincho": "E4AAECBB1ADA","Cochera-M":"E4AAECBB3135"}
+
+  if camara in camaras_m.values():
+    format = "mp4"
+
+  elif camara in camaras_t.values():
+    format = "dash"
+
   post_request = requests.post('https://web.smarthome.personal.com.ar/bffapi/smart-home/hualai/device/get-replay-url',
                               headers= {'sec-ch-ua-platform': '"Windows"',
-                                        'Referer': 'https://web.smarthome.personal.com.ar/actividad?dispositivo=E4AAECB9C06E,E4AAECB9A86C,E4AAECBB1ADA,E4AAECBB3135&# fecha=1777777200000',
+                                        'Referer': "https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000",
                                         'H-AccessToken': token,
                                         'sec-ch-ua': '"Chromium";v="148",'
                                         ' "Google Chrome";v="148", "Not/A)Brand";v="99"',
@@ -15,7 +24,7 @@ def post_request(token: str,begin: int, end: int, camara: str):
                                         'Content-Type': 'application/json'},
                               json={"device_mac":camara,
                                     "beginTimeStamp":begin,
-                                    "format":"dash",
+                                    "format": format,
                                     "endTimeStamp":end,
                                     "request_id":"SH|# web|4.9|0034y00002czT7rAAE|web_a8d9dc90-33e8-462a-a408-a3993fbd28fd|75267156-d119-4c93-a5bf-5add9369bf06",
                                     "terminal_id":"web_a8d9dc90-33e8-462a-a408-a3993fbd28fd","phone_id":"web_a8d9dc90-33e8-462a-a408-a3993fbd28fd"})
@@ -42,11 +51,46 @@ def get_request(token: str, begin: int, end: int, date: str, camara: str):
   
   video_url = json['data']['play_url']
   if json['message'] == "Unauthorized":
-    return 401
+    print("Unauthorized")
+    return
+  
+  elif json["code"] == "MISSING_REPLAY_URL":
+    print(f"MISSING_REPLAY_URL for {date}")
+    return
   
   try:
-    ffmpeg.input(video_url,threads=8).output(f"../videos/{date}.mkv", vcodec="copy", acodec="copy").overwrite_output().run(quiet=True)
     write_log(date)
+    print(f"Downloading {date} clip")
+    ffmpeg.input(video_url,threads=8).output(f"../videos/{date}.mkv", vcodec="copy", acodec="copy").overwrite_output().run(quiet=True)
   except Exception as e:
     write_log(f"ffmpeg error at {date}: {e}")
     return {'error': 'ffmpeg_failed'}
+  
+
+
+#   REQUEST DE FRENTE:
+
+#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECB9A86C,E4AAECBB1ADA' \
+#   --data-raw '{"device_mac":"E4AAECB9A86C",
+# "format":"dash","phone_id":"web_a8d9dc90-33e8-462a-a408-a3993fbd28fd"}'
+
+# REQUEST DE COCHERA-T:
+
+#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECB9A86C,E4AAECBB1ADA,E4AAECBB3135,E4AAECB9C06E&hora=00:00,00:05' \
+#   --data-raw '{"device_mac":"E4AAECB9C06E",
+# "format":"dash",
+
+
+
+# REQUEST TE COCHERA-M
+
+#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECB9A86C,E4AAECBB1ADA,E4AAECBB3135,E4AAECB9C06E&hora=00:00,00:05' \
+#   --data-raw '{"device_mac":"E4AAECBB3135",
+# "format":"mp4",
+
+
+# REQUEST DE QUINCHO:
+
+#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECBB1ADA' \
+#   --data-raw '{"device_mac":"E4AAECBB1ADA",
+# "format":"mp4",
