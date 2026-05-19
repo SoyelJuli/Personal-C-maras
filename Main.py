@@ -29,7 +29,7 @@ if __name__ == '__main__':
   camara = input_module.select_camera()
 
   # Comparar las request de las 4 camaras para ver donde puedo especificar que cámara en mi función get o post.
-  with ThreadPoolExecutor(max_workers=8) as executor:
+  with ThreadPoolExecutor(max_workers=4) as executor:
     for i in range(number_of_clips-1):
       # Los nombres son dinámicos con el tiempo aproximadamente
       moment = datetime.fromtimestamp(first/1000+i*25-3600*3).strftime('%Y-%m-%d %H:%M:%S') 

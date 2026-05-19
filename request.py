@@ -1,6 +1,8 @@
 import requests
 import ffmpeg
 from datetime import datetime
+import time
+import random
 
 def post_request(token: str,begin: int, end: int, camara: str):
   camaras_t = {"Cochera-T": "E4AAECB9C06E","Frente-T": "E4AAECB9A86C"}
@@ -12,6 +14,7 @@ def post_request(token: str,begin: int, end: int, camara: str):
   elif camara in camaras_t.values():
     format = "dash"
 
+  time.sleep(random.randint(0,3))
   post_request = requests.post('https://web.smarthome.personal.com.ar/bffapi/smart-home/hualai/device/get-replay-url',
                               headers= {'sec-ch-ua-platform': '"Windows"',
                                         'Referer': "https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000",
@@ -42,6 +45,7 @@ def get_request(token: str, begin: int, end: int, date: str, camara: str):
   # 3- Debería añadir un bloque try except. ¿Que errores puedo capturar?
   # 4- TERMINADO ----------- Añadir caso en que se descarga una parte del clip y luego se corta (ffmpeg.Error) y anotarlo en un log.
   # 5- Espero 5 segundos y vuelvo a intentar descargar este mismo clip. Si falla 3 veces seguidas, recién ahí lo abandono y lo anoto en un log.
+
   try:
     response = post_request(token, begin, end, camara)
     json = response.json()
@@ -49,14 +53,29 @@ def get_request(token: str, begin: int, end: int, date: str, camara: str):
     write_log(f"JSON/HTTP error at {date}: {e}")
     return {'error': 'http_or_json_error'}
   
-  video_url = json['data']['play_url']
+  if json['message'] == "Too Early":
+    i = 1
+    while json['message'] == "Too Early" and i !=3:
+      time.sleep(10*i)
+      try:
+        response = post_request(token, begin, end, camara)
+        json = response.json()
+      except Exception as e:
+        write_log(f"JSON/HTTP error at {date}: {e}")
+        return {'error': 'http_or_json_error'}
+      write_log(f"Retry number {i} for {date}")
+      i+=1
+      if i == 3:
+        return
+  
   if json['message'] == "Unauthorized":
     print("Unauthorized")
     return
-  
   elif json["code"] == "MISSING_REPLAY_URL":
     print(f"MISSING_REPLAY_URL for {date}")
     return
+  
+  video_url = json['data']['play_url']
   
   try:
     ffmpeg.input(video_url,threads=8).output(f"../videos/{date}.mkv", vcodec="copy", acodec="copy").overwrite_output().run(quiet=True)
@@ -66,31 +85,3 @@ def get_request(token: str, begin: int, end: int, date: str, camara: str):
     write_log(f"ffmpeg error at {date}: {e}")
     return {'error': 'ffmpeg_failed'}
   
-
-
-#   REQUEST DE FRENTE:
-
-#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECB9A86C,E4AAECBB1ADA' \
-#   --data-raw '{"device_mac":"E4AAECB9A86C",
-# "format":"dash","phone_id":"web_a8d9dc90-33e8-462a-a408-a3993fbd28fd"}'
-
-# REQUEST DE COCHERA-T:
-
-#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECB9A86C,E4AAECBB1ADA,E4AAECBB3135,E4AAECB9C06E&hora=00:00,00:05' \
-#   --data-raw '{"device_mac":"E4AAECB9C06E",
-# "format":"dash",
-
-
-
-# REQUEST TE COCHERA-M
-
-#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECB9A86C,E4AAECBB1ADA,E4AAECBB3135,E4AAECB9C06E&hora=00:00,00:05' \
-#   --data-raw '{"device_mac":"E4AAECBB3135",
-# "format":"mp4",
-
-
-# REQUEST DE QUINCHO:
-
-#   -H 'referer: https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000&dispositivo=E4AAECBB1ADA' \
-#   --data-raw '{"device_mac":"E4AAECBB1ADA",
-# "format":"mp4",
