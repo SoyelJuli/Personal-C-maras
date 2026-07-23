@@ -5,8 +5,9 @@ import time
 import random
 
 def post_request(token: str,begin: int, end: int, camara: str):
-  camaras_t = {"Cochera-T": "E4AAECB9C06E","Frente-T": "E4AAECB9A86C"}
-  camaras_m ={"Quincho": "E4AAECBB1ADA","Cochera-M":"E4AAECBB3135"}
+  camaras_id = ["FIRST_ID","SECOND_ID","THIRD_ID","FOURTH_ID"]
+  camaras_t = {"Cochera-T": camaras_id[0],"Frente-T": camaras_id[1]}
+  camaras_m ={"Quincho": camaras_id[2],"Cochera-M":camaras_id[3]}
 
   if camara in camaras_m.values():
     format = "mp4"
@@ -14,7 +15,7 @@ def post_request(token: str,begin: int, end: int, camara: str):
   elif camara in camaras_t.values():
     format = "dash"
 
-  time.sleep(random.randint(0,3))
+  time.sleep(random.uniform(1,1.5))
   post_request = requests.post('https://web.smarthome.personal.com.ar/bffapi/smart-home/hualai/device/get-replay-url',
                               headers= {'sec-ch-ua-platform': '"Windows"',
                                         'Referer': "https://web.smarthome.personal.com.ar/actividad?fecha=1779073200000",
@@ -39,12 +40,6 @@ def write_log(date:str):
     f.write(f"Date: {date}\n")
 
 def get_request(token: str, begin: int, end: int, date: str, camara: str):
-  # 1- TERMINADO ----------- Podría añadir un argumento más para que sea el nombre del archivo a guardar
-  # 2- EN PROGRESO --------- Debería añadir los casos de los diferentes códigos.
-    # Por ahora detuve el programa completo, pero debería poder detenerlo, un input del token y que siga.
-  # 3- Debería añadir un bloque try except. ¿Que errores puedo capturar?
-  # 4- TERMINADO ----------- Añadir caso en que se descarga una parte del clip y luego se corta (ffmpeg.Error) y anotarlo en un log.
-  # 5- Espero 5 segundos y vuelvo a intentar descargar este mismo clip. Si falla 3 veces seguidas, recién ahí lo abandono y lo anoto en un log.
 
   try:
     response = post_request(token, begin, end, camara)
@@ -57,12 +52,8 @@ def get_request(token: str, begin: int, end: int, date: str, camara: str):
     i = 1
     while json['message'] == "Too Early" and i !=3:
       time.sleep(10*i)
-      try:
-        response = post_request(token, begin, end, camara)
-        json = response.json()
-      except Exception as e:
-        write_log(f"JSON/HTTP error at {date}: {e}")
-        return {'error': 'http_or_json_error'}
+      response = post_request(token, begin, end, camara)
+      json = response.json()
       write_log(f"Retry number {i} for {date}")
       i+=1
       if i == 3:

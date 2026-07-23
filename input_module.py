@@ -2,7 +2,6 @@ import time
 import datetime
 
 
-
 def select_camera():
   camaras = {"Quincho": "E4AAECBB1ADA","Cochera-M":"E4AAECBB3135","Cochera-T": "E4AAECB9C06E","Frente-T": "E4AAECB9A86C"}
   camara = input(f"Select your camera: {camaras.keys()}\n")
@@ -16,7 +15,7 @@ def select_camera():
 def user_input():
   while True:
     print("Input a timestamp using the following format:")  # Prueba 2026/05/09/20/55/15 - 2026/05/09/20/55/36
-                                                            # Me descargaron un video de ese día pero las 14:55:16
+                                                            
     beginTime = input("Begin at: ")
     begin_state = requeriments_input(beginTime)
     if not begin_state: # Sigo en el ciclo si no se ingresa un buen input

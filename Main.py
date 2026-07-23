@@ -4,19 +4,6 @@ from time import sleep
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor,wait
 
-  # 1- Añadir error de que si la url del clip es igual a la anterior, la salteo. Tendría que serializar el programa
-  # 2- El único tema es que son de 25 segundos en general, pero a veces hay algunos de 45 o 60.
-  # 3- Debo ver el tema que me descarga en la cámara que no quiero, que el usuario diga que cámara usar
-# Accessed via VM
-
-# def handle_done(response):
-#     try:
-#         res = response.result()
-#     except Exception as e:
-#         print("Download failed:", e)
-#         return
-#     if res == 401:
-#         print("TOKEN ERROR")
 
 
 if __name__ == '__main__':
@@ -28,15 +15,12 @@ if __name__ == '__main__':
   token = input("Input your token: ")
   camara = input_module.select_camera()
 
-  # Comparar las request de las 4 camaras para ver donde puedo especificar que cámara en mi función get o post.
-  with ThreadPoolExecutor(max_workers=4) as executor:
+  with ThreadPoolExecutor(max_workers=6) as executor:
     for i in range(number_of_clips-1):
       # Los nombres son dinámicos con el tiempo aproximadamente
       moment = datetime.fromtimestamp(first/1000+i*25-3600*3).strftime('%Y-%m-%d %H:%M:%S') 
 
       executor.submit(request.get_request, token, first+i*25000, first+(i+1)*25000, moment, camara)
-      # response.add_done_callback(handle_done)
-
 
   print("IT HAS FINISHED")
 
